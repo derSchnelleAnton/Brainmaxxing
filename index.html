@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merkzettel: Java-Tricks</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============================================================ -->
+  <!-- KOPF: Titel + Schnellnavigation                                -->
+  <!-- ============================================================ -->
+  <header class="site-header">
+    <h1>Merkzettel: Java-Tricks</h1>
+    <p class="subtitle">Kurzreferenz zum Nachschlagen. Neue Einträge einfach als Karte in den passenden Abschnitt kopieren.</p>
+  </header>
+
+  <!-- ============================================================ -->
+  <!-- INHALTSVERZEICHNIS: Bei neuem Abschnitt hier Link ergänzen    -->
+  <!-- ============================================================ -->
+  <nav class="toc">
+    <h2>Inhalt</h2>
+    <ol>
+      <li><a href="#moderne-features">Moderne Features</a></li>
+      <li><a href="#null-behandlung">Null-Behandlung</a></li>
+      <li><a href="#sammlungen-streams">Sammlungen &amp; Streams</a></li>
+      <li><a href="#fallstricke">Fallstricke</a></li>
+      <li><a href="#sonstiges">Sonstiges</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <!-- ========================================================== -->
+    <!-- ABSCHNITT 1: Moderne Features                               -->
+    <!-- ========================================================== -->
+    <section id="moderne-features" class="section">
+      <h2>1. Moderne Features</h2>
+
+      <!-- NEUER EINTRAG (Moderne Features): Diese Karte kopieren -->
+      <article class="card">
+        <h3>var: lokale Typanferenzung <span class="badge">Java 10+</span></h3>
+        <p>Typ weglassen, wenn er offensichtlich ist. Nur für lokale Variablen.</p>
+        <pre><code>var liste = new ArrayList&lt;String&gt;();   // ArrayList&lt;String&gt;
+var map = new HashMap&lt;String, Integer&gt;(); // HashMap&lt;String, Integer&gt;</code></pre>
+      </article>
+
+      <article class="card">
+        <h3>Switch-Expressions <span class="badge">Java 14+</span></h3>
+        <p>Pfeil-Syntax ohne Fallthrough, Rückgabe eines Werts mit <code>yield</code>.</p>
+        <pre><code>String tagtyp = switch (wochentag) {
+    case "SA", "SO" -&gt; "Wochenende";
+    case "MO", "DI", "MI", "DO", "FR" -&gt; "Werktag";
+    default -&gt; {
+        System.out.println("unbekannt");
+        yield "ungültig";
+    }
+};</code></pre>
+      </article>
+
+      <article class="card">
+        <h3>Records <span class="badge">Java 16+</span></h3>
+        <p>Kompakte Datenklassen: Konstruktor, Getter, equals, hashCode, toString automatisch.</p>
+        <pre><code>public record Punkt(int x, int y) { }
+
+Punkt p = new Punkt(3, 4);
+System.out.println(p.x());    // 3
+System.out.println(p);        // Punkt[x=3, y=4]</code></pre>
+      </article>
+
+      <article class="card">
+        <h3>Text-Blöcke <span class="badge">Java 15+</span></h3>
+        <p>Mehrzeilige Strings ohne Escape-Orgien.</p>
+        <pre><code>String json = """
+        {
+          "name": "Anton",
+          "alter": 25
+        }
+        """;</code></pre>
+      </article>
+
+      <article class="card">
+        <h3>instanceof mit Pattern Matching <span class="badge">Java 16+</span></h3>
+        <p>Cast und Variable in einem Schritt.</p>
+        <pre><code>if (obj instanceof String s &amp;&amp; !s.isEmpty()) {
+    System.out.println(s.length()); // s direkt nutzbar
+}</code></pre>
+      </article>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABSCHNITT 2: Null-Behandlung                                -->
+    <!-- ========================================================== -->
+    <section id="null-behandlung" class="section">
+      <h2>2. Null-Behandlung</h2>
+
+      <!-- NEUER EINTRAG (Null-Behandlung): Diese Karte kopieren -->
+      <article class="card">
+        <h3>Objects.equals: null-sicher vergleichen</h3>
+        <p>Keine NPE, auch wenn ein Operand null ist.</p>
+        <pre><code>import java.util.Objects;
+
+Objects.equals(a, b);   // true, wenn beide null
+// statt: a != null &amp;&amp; a.equals(b)</code></pre>
+      </article>
+
+      <article class="card">
+        <h3>Objects.requireNonNull: Parameter prüfen</h3>
+        <p>Fail-fast am Methodenanfang statt mysteriöser NPE später.</p>
+        <pre><code>import java.util.Objects;
+
+public void verarbeite(String name) {
+    this.name = Objects.requireNonNull(name, "name darf nicht null sein");
+}</code></pre>
+      </article>
+
+      <article class="card">
+        <h3>Optional: "vielleicht kein Wert"</h3>
+        <p>Als Rückgabetyp kommunizieren, dass ein Wert fehlen kann. Nicht als Feld- oder Parametertyp verwenden.</p>
+        <pre><code>Optional&lt;Kunde&gt; kunde = findeKunde(id);
+
+kunde.ifPresent(k -&gt; System.out.println(k.getName()));
+
+String name = kunde.map(Kunde::getName)
+                  .orElse("unbekannt");</code></pre>
+      </article>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABSCHNITT 3: Sammlungen & Streams                           -->
+    <!-- ========================================================== -->
+    <section id="sammlungen-streams" class="section">
+      <h2>3. Sammlungen &amp; Streams</h2>
+
+      <!-- NEUER EINTRAG (Sammlungen & Streams): Diese Karte kopieren -->
+      <article class="card">
+        <h3>Stream: filter und map</h3>
+        <p>Transformations-Pipeline statt verschachtelter Schleifen.</p>
+        <pre><code>List&lt;String&gt; namen = List.of("anton", "berta", "caesar");
+
+List&lt;String&gt; gross = namen.stream()
+        .filter(n -&gt; n.length() &gt; 4)
+        .map(String::toUpperCase)
+        .toList();   // [BERTA, CAESAR]</code></pre>
+      </article>
+
+      <article class="card">
+        <h3>IntStream.range: Zählschleifen funktional</h3>
+        <p>Zahlenfolgen ohne klassische for-Schleife.</p>
+        <pre><code>import java.util.stream.IntStream;
+
+IntStream.range(1, 6)          // 1, 2, 3, 4, 5
+         .forEach(System.out::println);
+
+int summe = IntStream.rangeClosed(1, 100).sum();  // 5050</code></pre>
+      </article>
+
+      <article class="card">
+        <h3>List.of / Set.of: unveränderliche Sammlungen</h3>
+        <p>Kompakt anlegen. Achtung: Änderungsoperationen werfen UnsupportedOperationException.</p>
+        <pre><code>List&lt;String&gt; farben = List.of("rot", "grün", "blau");
+Set&lt;Integer&gt; zahlen = Set.of(1, 2, 3);
+
+// änderbar: new ArrayList&lt;&gt;(List.of(...))</code></pre>
+      </article>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABSCHNITT 4: Fallstricke                                    -->
+    <!-- ========================================================== -->
+    <section id="fallstricke" class="section">
+      <h2>4. Fallstricke</h2>
+
+      <!-- NEUER EINTRAG (Fallstricke): Diese Karte kopieren -->
+      <article class="card card-warning">
+        <h3>Integer-Caching: == nur im Bereich -128 bis 127</h3>
+        <p>Wrapper-Vergleich mit == ist unzuverlässig, weil kleine Werte gecacht werden. Immer equals verwenden.</p>
+        <pre><code>Integer a = 127, b = 127;
+a == b;      // true (Cache!)
+
+Integer c = 128, d = 128;
+c == d;      // false (!)
+c.equals(d); // true  -- immer so vergleichen</code></pre>
+      </article>
+
+      <article class="card card-warning">
+        <h3>String-Verkettung in Schleifen: StringBuilder</h3>
+        <p>+= in Schleifen erzeugt jedes Mal ein neues String-Objekt. StringBuilder hält einen Puffer.</p>
+        <pre><code>// Schlecht: viele temporäre Objekte
+String s = "";
+for (int i = 0; i &lt; 10_000; i++) s += i;
+
+// Gut:
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i &lt; 10_000; i++) sb.append(i);
+String ergebnis = sb.toString();</code></pre>
+      </article>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- ABSCHNITT 5: Sonstiges                                      -->
+    <!-- ========================================================== -->
+    <section id="sonstiges" class="section">
+      <h2>5. Sonstiges</h2>
+
+      <!-- NEUER EINTRAG (Sonstiges): Diese Karte kopieren -->
+      <article class="card">
+        <h3>Try-with-Ressourcen</h3>
+        <p>Ressourcen schließen sich automatisch, auch bei Exceptions. Reihenfolge: letzter zuerst.</p>
+        <pre><code>try (var in = new BufferedReader(new FileReader("daten.txt"));
+     var out = new PrintWriter("kopie.txt")) {
+    out.println(in.readLine());
+}   // close() wird automatisch in umgekehrter Reihenfolge aufgerufen</code></pre>
+      </article>
+
+      <article class="card">
+        <h3>Statischer Import</h3>
+        <p>Konstanten und Hilfsmethoden ohne Klassenpräfix. Sparsam einsetzen, sonst leidet die Lesbarkeit.</p>
+        <pre><code>import static java.util.Objects.requireNonNull;
+import static java.lang.Math.max;
+
+int m = max(3, 7);          // statt Math.max(3, 7)
+requireNonNull(wert);        // statt Objects.requireNonNull(wert)</code></pre>
+      </article>
+
+      <article class="card">
+        <h3>Labeled Break</h3>
+        <p>Mit Label gezielt aus verschachtelten Schleifen aussteigen.</p>
+        <pre><code>aussen:
+for (int i = 0; i &lt; 5; i++) {
+    for (int j = 0; j &lt; 5; j++) {
+        if (i * j &gt; 6) break aussen;   // beendet beide Schleifen
+        System.out.println(i + " " + j);
+    }
+}</code></pre>
+      </article>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Stand: 18.12.2026</p>
+  </footer>
+
+</body>
+</html>
