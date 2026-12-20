@@ -1,9 +1,29 @@
 /* ============================================================
    Merkzettel: Java-Tricks  –  Stylesheet
    Farben und Abstände zentral hier anpassen.
+   Darkmode ist der Standard, Lightmode per Button (CSS, kein JS).
    ============================================================ */
 
+/* ---------- Farbpaletten ---------- */
+
+/* Darkmode (Standard) */
 :root {
+  --bg: #0b1220;
+  --surface: #131c2b;
+  --text: #e2e8f0;
+  --muted: #8fa3b8;
+  --accent: #60a5fa;
+  --accent-soft: #1e3a5f;
+  --border: #2a3a52;
+  --code-bg: #0a101d;
+  --code-text: #d6e2f0;
+  --warn: #fbbf24;
+  --warn-soft: #332a10;
+  --shadow: rgba(0, 0, 0, 0.4);
+}
+
+/* Lightmode: aktiviert, wenn der Button die Checkbox anklickt */
+body:has(#lightmode:checked) {
   --bg: #f5f7fa;
   --surface: #ffffff;
   --text: #1f2933;
@@ -15,7 +35,10 @@
   --code-text: #e2e8f0;
   --warn: #b45309;
   --warn-soft: #fef3c7;
+  --shadow: rgba(31, 41, 51, 0.08);
 }
+
+/* ---------- Grundlayout ---------- */
 
 * {
   box-sizing: border-box;
@@ -26,45 +49,81 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
-  line-height: 1.6;
+  line-height: 1.5;
 }
+
+/* ---------- Lightmode-Button (CSS-only) ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.theme-toggle {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 10;
+  width: 2.3rem;
+  height: 2.3rem;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 1.05rem;
+  box-shadow: 0 1px 4px var(--shadow);
+}
+
+/* Icon je nach Modus: dunkel = Sonne zeigen, hell = Mond zeigen */
+.icon-moon { display: none; }
+.icon-sun  { display: inline; }
+body:has(#lightmode:checked) .icon-moon { display: inline; }
+body:has(#lightmode:checked) .icon-sun  { display: none; }
 
 /* ---------- Kopf und Navigation ---------- */
 
 .site-header {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 1.5rem 2rem 1rem;
+  padding: 1.1rem 2rem 0.9rem;
 }
 
 .site-header h1 {
-  margin: 0 0 0.25rem;
-  font-size: 1.75rem;
+  margin: 0 0 0.2rem;
+  font-size: 1.6rem;
 }
 
 .subtitle {
   margin: 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 
 .toc {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
-  margin: 1.5rem auto 0;
-  max-width: 50rem;
-  padding: 1rem 1.5rem;
+  margin: 1rem auto 0;
+  max-width: 65rem;   /* Wrapper: 30% breiter als vorher (50rem) */
+  padding: 0.7rem 1.25rem;
 }
 
 .toc h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.1rem;
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
 }
 
 .toc ol {
   margin: 0;
-  padding-left: 1.25rem;
+  padding-left: 1.2rem;
+  columns: 2;
+  column-gap: 2rem;
+  font-size: 0.92rem;
 }
 
 .toc a {
@@ -76,23 +135,31 @@ body {
   text-decoration: underline;
 }
 
-/* ---------- Abschnitte und Karten ---------- */
+/* ---------- Abschnitte und Karten (kompakt) ---------- */
 
 main {
-  max-width: 50rem;
+  max-width: 65rem;   /* Wrapper: 30% breiter */
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 1rem 1rem 2.5rem;
 }
 
 .section {
-  margin-top: 2.5rem;
+  margin-top: 1.6rem;
   scroll-margin-top: 1rem;
 }
 
 .section h2 {
   border-bottom: 3px solid var(--accent);
-  padding-bottom: 0.35rem;
-  margin: 0 0 1rem;
+  padding-bottom: 0.25rem;
+  margin: 0 0 0.6rem;
+  font-size: 1.25rem;
+}
+
+/* Kartenraster: zwei Spalten, bei schmalen Fenstern eine */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(30rem, 100%), 1fr));
+  gap: 0.6rem;
 }
 
 .card {
@@ -100,19 +167,24 @@ main {
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent);
   border-radius: 8px;
-  padding: 1rem 1.25rem;
-  margin-bottom: 1rem;
+  padding: 0.7rem 0.9rem;
+  box-shadow: 0 1px 3px var(--shadow);
+}
+
+/* Karte über die volle Breite erzwingen */
+.card-wide {
+  grid-column: 1 / -1;
 }
 
 .card h3 {
-  margin: 0 0 0.4rem;
-  font-size: 1.05rem;
+  margin: 0 0 0.3rem;
+  font-size: 0.98rem;
 }
 
 .card p {
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.5rem;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.87rem;
 }
 
 /* Warnkarten (Fallstricke) */
@@ -126,24 +198,24 @@ main {
   background: var(--accent-soft);
   color: var(--accent);
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  padding: 0.1rem 0.6rem;
-  margin-left: 0.4rem;
+  padding: 0.08rem 0.55rem;
+  margin-left: 0.35rem;
   vertical-align: middle;
 }
 
-/* ---------- Codeblöcke ---------- */
+/* ---------- Codeblöcke (kompakt) ---------- */
 
 pre {
   background: var(--code-bg);
   color: var(--code-text);
   border-radius: 6px;
-  padding: 0.85rem 1rem;
+  padding: 0.55rem 0.75rem;
   overflow-x: auto;
   margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.55;
+  font-size: 0.78rem;
+  line-height: 1.45;
 }
 
 code {
@@ -155,13 +227,13 @@ p code {
   background: var(--accent-soft);
   color: var(--accent);
   border-radius: 4px;
-  padding: 0.05rem 0.35rem;
-  font-size: 0.875em;
+  padding: 0.03rem 0.3rem;
+  font-size: 0.85em;
 }
 
 footer {
   text-align: center;
   color: var(--muted);
-  font-size: 0.85rem;
-  padding: 1rem 0 2rem;
+  font-size: 0.8rem;
+  padding: 0.8rem 0 1.5rem;
 }
